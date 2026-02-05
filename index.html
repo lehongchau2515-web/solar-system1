@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Hệ Mặt Trời 3D</title>
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  background: black;
+}
+#info {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  color: white;
+  font-family: Arial;
+}
+</style>
+</head>
+
+<body>
+<div id="info">🌞 Mô phỏng Hệ Mặt Trời 3D</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.152/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.152/examples/js/controls/OrbitControls.js"></script>
+
+<script>
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(
+  60,
+  window.innerWidth / window.innerHeight,
+  0.1,
+  1000
+);
+camera.position.set(0, 40, 80);
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+// Điều khiển
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+
+// Ánh sáng
+scene.add(new THREE.AmbientLight(0xffffff,0.5));
+
+const sunLight = new THREE.PointLight(0xffffff,2);
+scene.add(sunLight);
+
+// Mặt Trời
+const sun = new THREE.Mesh(
+  new THREE.SphereGeometry(5,32,32),
+  new THREE.MeshBasicMaterial({color:0xffaa00})
+);
+scene.add(sun);
+
+// Hàm tạo hành tinh
+function createPlanet(size, dist, speed, color){
+  const planet = new THREE.Mesh(
+    new THREE.SphereGeometry(size,32,32),
+    new THREE.MeshStandardMaterial({color})
+  );
+
+  const obj = new THREE.Object3D();
+  obj.add(planet);
+  planet.position.x = dist;
+
+  scene.add(obj);
+
+  return {planet, obj, speed};
+}
+
+// Các hành tinh
+const planets = [
+  createPlanet(1, 8, 0.04, 0xaaaaaa),   // Mercury
+  createPlanet(1.5,12,0.03,0xffcc99),  // Venus
+  createPlanet(1.6,16,0.025,0x3399ff), // Earth
+  createPlanet(1.3,20,0.02,0xff3300),  // Mars
+  createPlanet(3,26,0.015,0xffaa55),   // Jupiter
+  createPlanet(2.5,34,0.01,0xffffaa),  // Saturn
+  createPlanet(2,42,0.008,0x66ffff),   // Uranus
+  createPlanet(2,50,0.006,0x3366ff)    // Neptune
+];
+
+// Animation
+function animate(){
+  requestAnimationFrame(animate);
+
+  planets.forEach(p=>{
+    p.obj.rotation.y += p.speed;
+  });
+
+  controls.update();
+  renderer.render(scene,camera);
+}
+
+animate();
+
+window.addEventListener('resize',()=>{
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth,window.innerHeight);
+});
+</script>
+</body>
+</html>
